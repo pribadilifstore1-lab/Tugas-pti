@@ -1,8 +1,6 @@
 
 import streamlit as st
-import qrcode
-from PIL import Image
-from io import BytesIO
+
 
 # Konfigurasi halaman
 st.set_page_config(
