@@ -1,6 +1,9 @@
 
 import streamlit as st
-
+import qrcode
+from io import BytesIO
+from PIL import Image
+from urllib.parse import urlparse
 
 # Konfigurasi halaman
 st.set_page_config(
@@ -23,7 +26,7 @@ st.markdown("""
 }
 .subtitle {
     text-align: center;
-    color: #555;
+    color: #888;
 }
 .stButton>button {
     width: 100%;
@@ -100,13 +103,14 @@ if st.button("🚀 GENERATE QR CODE"):
         st.warning("Silakan masukkan teks atau URL terlebih dahulu!")
 
     elif jenis == "URL / Website" and not (
-        data.startswith("http://") or
-        data.startswith("https://")
+        urlparse(data.strip()).scheme in ("http", "https")
+        and urlparse(data.strip()).netloc
     ):
-        st.error("URL harus diawali http:// atau https://")
+        st.error("URL harus menggunakan alamat yang valid, diawali http:// atau https://")
 
     else:
         try:
+            # Membuat QR Code
             qr = qrcode.QRCode(
                 version=None,
                 error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -114,9 +118,10 @@ if st.button("🚀 GENERATE QR CODE"):
                 border=4
             )
 
-            qr.add_data(data)
+            qr.add_data(data.strip())
             qr.make(fit=True)
 
+            # Membuat gambar QR Code
             gambar = qr.make_image(
                 fill_color=warna_qr,
                 back_color=warna_bg
@@ -127,11 +132,11 @@ if st.button("🚀 GENERATE QR CODE"):
             gambar.save(buffer, format="PNG")
             buffer.seek(0)
 
+            # Menampilkan hasil
             st.success("QR Code berhasil dibuat!")
 
             st.subheader("📷 Hasil QR Code")
 
-            # Menampilkan QR Code
             st.image(
                 gambar,
                 caption="Scan QR Code menggunakan kamera HP",
